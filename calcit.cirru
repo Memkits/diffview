@@ -58,11 +58,7 @@
                           hint-fn $ Fn respo.schema/RespoEvent
                             Fn app.schema/Op $ -> Unit
                             -> Unit
-                          d! $ app.schema/Op :write-old $ let
-                              value $ :value e
-                            if
-                              = :unit $ type-of value
-                              , | $ decode-map-as value String
+                          d! $ app.schema/Op :write-old $ input-text (:value e)
                         :spell-check false
                         :autofocus true
                       comp-divider
@@ -74,11 +70,7 @@
                           hint-fn $ Fn respo.schema/RespoEvent
                             Fn app.schema/Op $ -> Unit
                             -> Unit
-                          d! $ app.schema/Op :write-new $ let
-                              value $ :value e
-                            if
-                              = :unit $ type-of value
-                              , | $ decode-map-as value String
+                          d! $ app.schema/Op :write-new $ input-text (:value e)
                         :spellcheck false
                 if dev?
                   Some $ comp-typed-reel (>> states :reel) reel ({}) on-control!
@@ -163,6 +155,13 @@
                     d! $ app.schema/Op :clear-text
           :examples $ []
           :schema $ quote $ Fn Bool Bool Bool (-> respo.schema/Component)
+        'input-text $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn input-text (value)
+            if
+              = :unit $ type-of value
+              , | $ decode-map-as value String
+          :examples $ []
+          :schema $ quote $ Fn Input (-> String) (:generics Input) (:open :decode)
         'sort-by-line $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn sort-by-line (text)
             join-string
@@ -395,7 +394,7 @@
               if (struct? raw) (&struct:to-map raw) raw
               , 'app.schema/StoreData
           :examples $ []
-          :schema $ quote $ Fn Input (-> StoreData) (:generics Input)
+          :schema $ quote $ Fn Input (-> StoreData) (:generics Input) (:open :decode)
         'store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def store
             StoreData :states ({}) :page :editor :sorted? false :show-result? false :by-word? false :old-text | :new-text |
