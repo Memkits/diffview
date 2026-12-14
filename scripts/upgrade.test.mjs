@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { assoc, init_tags } from "../js-out/calcit.core.mjs";
+import { init_tags } from "../js-out/calcit.core.mjs";
 import { comp_container } from "../js-out/app.comp.container.mjs";
 import { Op, store as defaultStore } from "../js-out/app.schema.mjs";
 import { new_reel } from "../js-out/reel.typed.mjs";
@@ -12,6 +12,7 @@ import { make_string } from "../js-out/respo.render.html.mjs";
 import { event__GT_edn } from "../js-out/respo.util.format.mjs";
 import { as_element, child_pair_value, component_$q_, component_tree, element_children, element_event } from "../js-out/respo.util.detect.mjs";
 
+const assoc = (s, tag, val) => Object.freeze({ ...s, [tag.description.slice(1)]: val });
 const t = init_tags(["states", "old-text", "new-text", "show-result?", "sorted?", "by-word?", "input", "click", "value", "data", "editor"]);
 const unwrap = clt.option_$o_unwrap;
 const read = (value, key) => unwrap(clt.get(value, key));
@@ -26,7 +27,7 @@ function handlers(node, kind) {
   const result = [];
   const handler = clt.get(element_event(element), kind);
   if (clt.option_$o_some_$q_(handler)) result.push(unwrap(handler));
-  for (const pair of element_children(element).toArray()) result.push(...handlers(child_pair_value(pair), kind));
+  for (const pair of element_children(element)) result.push(...handlers(child_pair_value(pair), kind));
   return result;
 }
 
