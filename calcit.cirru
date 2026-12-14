@@ -38,7 +38,7 @@
                 left $ if sorted? (sort-by-line old-text) old-text
                 right $ if sorted? (sort-by-line new-text) new-text
                 changes $ decode-map-as
-                  to-calcit-data $ if by-word? (diff/diffWords left right) (diff/diffLines left right)
+                  calcit.js/to-calcit-data $ if by-word? (diff/diffWords left right) (diff/diffLines left right)
                   List app.schema/DiffChunk
               div
                 {} $ :class-name $ str-spaced css/global css/fullscreen css/column
@@ -47,8 +47,9 @@
                   {}
                     :class-name $ str-spaced css/flex css/row
                     :style $ {} $ :overflow |auto
-                  if show-result? (comp-diff-view changes by-word?)
-                    div
+                  if show-result?
+                    respo.schema/RenderNode :component $ comp-diff-view changes by-word?
+                    respo.schema/RenderNode :element $ div
                       {} $ :class-name $ str-spaced css/expand css/row css/flex
                       textarea $ {}
                         :class-name $ str-spaced css/textarea css/expand style-text
@@ -157,9 +158,7 @@
           :schema $ quote $ Fn Bool Bool Bool (-> respo.schema/Component)
         'input-text $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn input-text (value)
-            if
-              = :unit $ type-of value
-              , | $ decode-map-as value String
+            .unwrap-or (try-decode-map-as value String) |
           :examples $ []
           :schema $ quote $ Fn Input (-> String) (:generics Input) (:open :decode)
         'sort-by-line $ %{} 'CodeEntry (:doc |)
@@ -255,12 +254,12 @@
           :schema $ quote $ Fn schema/Op (-> Unit) (:features :js-ffi :state)
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! ()
-            if config/dev? $ load-console-formatter!
+            if config/dev? $ calcit.js/load-console-formatter!
             println "|Running mode:" $ if config/dev? |dev |release
             match
               browser/storage-get $ .unwrap-or (get config/site :storage-key) |
               (:some raw)
-                dispatch! $ app.schema/Op :hydrate-storage $ schema/normalize-store (parse-cirru-edn raw)
+                dispatch! $ app.schema/Op :hydrate-storage $ .unwrap (try-parse-cirru-edn-as raw app.schema/StoreData)
               (:none) &unit
             render-app!
             add-watch! *reel :changes $ fn (r p)
@@ -307,7 +306,16 @@
           :code $ quote $ defn persist-storage! ()
             browser/storage-set!
               .unwrap-or (get config/site :storage-key) |
-              format-cirru-edn $ &struct:to-map $ :store @*reel
+              format-cirru-edn $ let
+                  store $ :store @*reel
+                {}
+                  :states $ :states store
+                  :page $ :page store
+                  :sorted? $ :sorted? store
+                  :show-result? $ :show-result? store
+                  :by-word? $ :by-word? store
+                  :old-text $ :old-text store
+                  :new-text $ :new-text store
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi :state)
         'reload! $ %{} 'CodeEntry (:doc |)
@@ -318,11 +326,13 @@
                   hint-fn $ Fn (reel.typed/State schema/Op schema/StoreData) (reel.typed/State schema/Op schema/StoreData) (-> Unit)
                   render-app!
                 reset! *reel $ typed-reel/refresh updater @*reel schema/store
-                hud! |ok~ |Ok
-              hud! |error build-errors
+                (js-cast hud! (Fn String String (-> Unit) (:features :js-ffi)))
+                  , |ok~ |Ok
+              (js-cast hud! (Fn String JsObject (-> Unit) (:features :js-ffi)))
+                , |error build-errors
             , &unit
           :examples $ []
-          :schema $ quote $ Fn (-> Unit) (:features :io :state)
+          :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
         'render-app! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn render-app! ()
             with-memo-frame $ fn () $ render! (mount-target) (comp-container @*reel on-control!)
@@ -377,9 +387,13 @@
             :swap-text
           :examples $ []
           :schema $ quote EnumDef
+        'StateValue $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defunion StateValue Bool Number String Tag (List respo.schema/CoordKey) (Map respo.schema/CoordKey app.schema/StateValue)
+          :examples $ []
+          :schema $ quote UnionDef
         'StoreData $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defstruct StoreData
-            :states $ Map Tag Dynamic
+            :states $ Map respo.schema/CoordKey app.schema/StateValue
             :page Tag
             :sorted? Bool
             :show-result? Bool
@@ -391,8 +405,10 @@
         'normalize-store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn normalize-store (raw)
             decode-map-as
-              if (struct? raw) (&struct:to-map raw) raw
-              , 'app.schema/StoreData
+              match (try-struct->map raw)
+                (:some m) m
+                (:none) raw
+              , app.schema/StoreData
           :examples $ []
           :schema $ quote $ Fn Input (-> StoreData) (:generics Input) (:open :decode)
         'store $ %{} 'CodeEntry (:doc |)
@@ -410,7 +426,7 @@
               (:states cursor s)
                 assoc store :states $ decode-map-as
                   update-state-tree (:states store) cursor s
-                  Map Tag Dynamic
+                  Map respo.schema/CoordKey app.schema/StateValue
               (:write-old d) (assoc store :old-text d)
               (:write-new d) (assoc store :new-text d)
               (:hydrate-storage d) d
