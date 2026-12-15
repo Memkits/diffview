@@ -249,9 +249,10 @@
           :code $ quote $ defn dispatch! (op)
             when config/dev? $ js/console.log |Dispatch: op
             reset! *reel $ typed-reel/record-op updater @*reel op (generate-id!) (host/now-ms)
+            render-app!
             , &unit
           :examples $ []
-          :schema $ quote $ Fn schema/Op (-> Unit) (:features :js-ffi :state)
+          :schema $ quote $ Fn schema/Op (-> Unit) (:features :io :js-ffi :state)
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! ()
             if config/dev? $ calcit.js/load-console-formatter!
@@ -262,9 +263,6 @@
                 dispatch! $ app.schema/Op :hydrate-storage $ .unwrap (try-parse-cirru-edn-as raw app.schema/StoreData)
               (:none) &unit
             render-app!
-            add-watch! *reel :changes $ fn (r p)
-              hint-fn $ Fn (reel.typed/State schema/Op schema/StoreData) (reel.typed/State schema/Op schema/StoreData) (-> Unit)
-              render-app!
             listen-devtools-toggle! |a $ fn () $ on-control! (reel.typed/Control :toggle)
             browser/add-event-listener! |beforeunload $ fn (event)
               hint-fn $ Fn browser/EventHost $ -> Unit
@@ -299,9 +297,10 @@
         'on-control! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn on-control! (control)
             reset! *reel $ typed-reel/apply-control updater @*reel control
+            render-app!
             , &unit
           :examples $ []
-          :schema $ quote $ Fn reel.typed/Control (-> Unit) (:features :state)
+          :schema $ quote $ Fn reel.typed/Control (-> Unit) (:features :io :state)
         'persist-storage! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn persist-storage! ()
             browser/storage-set!
@@ -321,11 +320,9 @@
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
             if (js-nullish? build-errors)
-              do (remove-watch! *reel :changes) (clear-cache!)
-                add-watch! *reel :changes $ fn (reel prev)
-                  hint-fn $ Fn (reel.typed/State schema/Op schema/StoreData) (reel.typed/State schema/Op schema/StoreData) (-> Unit)
-                  render-app!
+              do (clear-cache!)
                 reset! *reel $ typed-reel/refresh updater @*reel schema/store
+                render-app!
                 (js-cast hud! (Fn String String (-> Unit) (:features :js-ffi)))
                   , |ok~ |Ok
               (js-cast hud! (Fn String JsObject (-> Unit) (:features :js-ffi)))
