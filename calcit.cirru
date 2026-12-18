@@ -56,7 +56,7 @@
                         :value $ :old-text store
                         :placeholder "|Old text"
                         :on-input $ fn (e d!)
-                          hint-fn $ Fn respo.schema/RespoEvent
+                          fn-type $ Fn respo.schema/RespoEvent
                             Fn app.schema/Op $ -> Unit
                             -> Unit
                           d! $ app.schema/Op :write-old $ input-text (:value e)
@@ -68,7 +68,7 @@
                         :value $ :new-text store
                         :placeholder "|New text"
                         :on-input $ fn (e d!)
-                          hint-fn $ Fn respo.schema/RespoEvent
+                          fn-type $ Fn respo.schema/RespoEvent
                             Fn app.schema/Op $ -> Unit
                             -> Unit
                           d! $ app.schema/Op :write-new $ input-text (:value e)
@@ -124,33 +124,33 @@
               div
                 {} $ :class-name css/row-center
                 comp-checked show-result? "|Result?(⌘ e)" $ fn (e d!)
-                  hint-fn $ Fn respo.schema/RespoEvent
+                  fn-type $ Fn respo.schema/RespoEvent
                     Fn app.schema/Op $ -> Unit
                     -> Unit
                   d! $ app.schema/Op :toggle-result
                 space-x 16
                 comp-checked sorted? |Sorted $ fn (e d!)
-                  hint-fn $ Fn respo.schema/RespoEvent
+                  fn-type $ Fn respo.schema/RespoEvent
                     Fn app.schema/Op $ -> Unit
                     -> Unit
                   d! $ app.schema/Op :toggle-sorted
                 space-x 16
                 comp-checked by-word? |ByWord $ fn (e d!)
-                  hint-fn $ Fn respo.schema/RespoEvent
+                  fn-type $ Fn respo.schema/RespoEvent
                     Fn app.schema/Op $ -> Unit
                     -> Unit
                   d! $ app.schema/Op :toggle-word
                 space-x 16
                 a $ {} (:class-name css/link) (:inner-text |Swap) (:title "|⌘ i")
                   :on-click $ fn (e d!)
-                    hint-fn $ Fn respo.schema/RespoEvent
+                    fn-type $ Fn respo.schema/RespoEvent
                       Fn app.schema/Op $ -> Unit
                       -> Unit
                     d! $ app.schema/Op :swap-text
                 space-x 16
                 a $ {} (:class-name css/link) (:inner-text |Clear) (:title "|⌘ k")
                   :on-click $ fn (e d!)
-                    hint-fn $ Fn respo.schema/RespoEvent
+                    fn-type $ Fn respo.schema/RespoEvent
                       Fn app.schema/Op $ -> Unit
                       -> Unit
                     d! $ app.schema/Op :clear-text
@@ -265,11 +265,11 @@
             render-app!
             listen-devtools-toggle! |a $ fn () $ on-control! (reel.typed/Control :toggle)
             browser/add-event-listener! |beforeunload $ fn (event)
-              hint-fn $ Fn browser/EventHost $ -> Unit
+              fn-type $ Fn browser/EventHost $ -> Unit
               persist-storage!
             repeat! 60 persist-storage!
             browser/add-event-listener! |keydown $ fn (event)
-              hint-fn $ Fn browser/EventHost (-> Unit) (:features :js-ffi)
+              fn-type $ Fn browser/EventHost (-> Unit) (:features :js-ffi)
               let
                   host $ browser/keyboard-event-host event
                   key $ .-key host
