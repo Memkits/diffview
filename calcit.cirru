@@ -3,8 +3,8 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |app
   :entries $ {} $ :default
-    {} (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
-      :modules $ [] |respo.calcit/ |respo-ui.calcit/ |reel.calcit/ |js-ffi/
+    {} (:init-fn 'app.main/main!) (:reload-fn 'app.main/reload!) (:target :browser)
+      :modules $ []
       :type-slots $ {} $ :dispatch-op 'app.schema/Op
   :files $ {}
     'app.comp.container $ %{} 'FileEntry
@@ -245,11 +245,11 @@
             render-app!
             listen-devtools-toggle! |a $ fn () $ on-control! (reel.typed/Control :toggle)
             browser/add-event-listener! |beforeunload $ fn (event)
-              fn-type $ Fn browser/EventHost $ -> Unit
+              fn-type $ Fn browser/EventHost (-> Unit) (:features :state)
               persist-storage!
             repeat! 60 persist-storage!
             browser/add-event-listener! |keydown $ fn (event)
-              fn-type $ Fn browser/EventHost (-> Unit) (:features :js-ffi)
+              fn-type $ Fn browser/EventHost (-> Unit) (:features :io :js-ffi :state)
               let
                   host $ browser/keyboard-event-host event
                   key $ .-key host
