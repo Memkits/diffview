@@ -5,6 +5,8 @@ Diffview
 
 http://r.tiye.me/Memkits/diffview/
 
+Browse `calcit.cirru` source online: <a href="https://repo.calcit-lang.org/calcit-viewer/?repo=Memkits/diffview" target="_blank" rel="noopener noreferrer">Calcit Viewer</a>.
+
 ### 使用者影响
 
 CLI 与 `@calcit/procs` 配对升级到正式 **0.62.0-rc.1**，需要重新安装完整模块图、
