@@ -23,6 +23,7 @@
               Fn app.schema/Op $ -> Unit
               -> Unit
             -> respo.schema/Component
+            :features :io :state
         'comp-container $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-container (reel on-control!)
             let
@@ -80,7 +81,7 @@
           :schema $ quote $ Fn (reel.typed/State app.schema/Op app.schema/StoreData)
             Fn reel.typed/Control (-> Unit) (:features :io :state)
             -> respo.schema/Component
-            :features :js-ffi :state
+            :features :io :js-ffi :state
         'comp-diff-view $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-diff-view (changes by-word?)
             list->
@@ -102,13 +103,13 @@
                     true $ div $ {} (:inner-text tok)
                       :class-name $ if by-word? (str-spaced style-line style-no-change style-word-mode) (str-spaced style-line style-no-change)
                       ; :title $ str (:count chunk) "| chunks reversed"
-          :schema $ quote $ Fn (List app.schema/DiffChunk) Bool (-> respo.schema/Component)
+          :schema $ quote $ Fn (List app.schema/DiffChunk) Bool (-> respo.schema/Component) (:features :io :state)
         'comp-divider $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-divider ()
             div $ {} $ :style
               {} (:width |1px)
                 :background-color $ hsl 0 0 94
-          :schema $ quote $ Fn (-> respo.schema/Component)
+          :schema $ quote $ Fn (-> respo.schema/Component) (:features :io :state)
         'comp-toolbar $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-toolbar (show-result? sorted? by-word?)
             div
@@ -149,7 +150,7 @@
                       Fn app.schema/Op $ -> Unit
                       -> Unit
                     d! $ app.schema/Op :clear-text
-          :schema $ quote $ Fn Bool Bool Bool (-> respo.schema/Component)
+          :schema $ quote $ Fn Bool Bool Bool (-> respo.schema/Component) (:features :io :state)
         'input-text $ %{} 'CodeEntry
           :code $ quote $ defn input-text (value)
             .unwrap-or (try-decode-map-as value String) |
